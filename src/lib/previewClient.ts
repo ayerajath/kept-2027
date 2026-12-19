@@ -1,7 +1,7 @@
 import type { PreviewResult } from "./preview";
 
-export const PREVIEW_FALLBACK_NOTE = "Store blocked automatic preview — enter the name and price below.";
-export const PREVIEW_OK_NOTE = "Preview loaded — check the details.";
+export const PREVIEW_FALLBACK_NOTE = "Couldn't read that link. Type it in.";
+export const PREVIEW_OK_NOTE = "Loaded.";
 
 export type PreviewOutcome =
   | { ok: true; title?: string; price?: number; image?: string; note: string }

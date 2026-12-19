@@ -23,16 +23,16 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    notify("Exported kept-2027-data.json");
+    notify("Exported");
   };
 
   const onImport = async (f: File | undefined) => {
     if (!f) return;
     const ok = importJson(await f.text());
     if (ok) {
-      notify("Imported your data");
+      notify("Imported");
       onClose();
-    } else setError("That file isn't a valid Kept export.");
+    } else setError("Invalid file.");
     if (file.current) file.current.value = "";
   };
 
@@ -45,7 +45,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           </Certificate>
           <div className="flex flex-col gap-3">
             <DownloadPactButton pact={state.pact} rules={state.rules} />
-            <Button variant="quiet" onClick={() => setView("menu")}>Back to settings</Button>
+            <Button variant="quiet" onClick={() => setView("menu")}>Back</Button>
           </div>
         </div>
       </Modal>
@@ -56,10 +56,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     <Modal title="Settings" onClose={onClose}>
       <div className="flex flex-col gap-3">
         <Button variant="ghost" className="justify-start" onClick={exportJson}>
-          <Download size={16} aria-hidden /> Export JSON
+          <Download size={16} aria-hidden /> Export
         </Button>
         <Button variant="ghost" className="justify-start" onClick={() => file.current?.click()}>
-          <Upload size={16} aria-hidden /> Import JSON
+          <Upload size={16} aria-hidden /> Import
         </Button>
         <input
           ref={file}
@@ -70,23 +70,22 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           onChange={(e) => onImport(e.target.files?.[0])}
         />
         <Button variant="ghost" className="justify-start" onClick={() => setView("pact")}>
-          <ScrollText size={16} aria-hidden /> View my 2027 Pact
+          <ScrollText size={16} aria-hidden /> My 2027 Pact
         </Button>
         {error && <p role="alert" className="text-sm text-oxblood">{error}</p>}
         {confirmReset ? (
-          <div className="rounded-2xl border border-oxblood/40 bg-oxblood-tint p-4">
-            <p className="text-sm">This clears your pact, vault, and logs on this device.</p>
+          <div className="rounded-2xl bg-oxblood-tint p-4">
+            <p className="text-sm">Erase all data?</p>
             <div className="mt-3 flex gap-2">
-              <Button onClick={() => { reset(); onClose(); }}>Yes, reset</Button>
+              <Button onClick={() => { reset(); onClose(); }}>Erase</Button>
               <Button variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Button>
             </div>
           </div>
         ) : (
           <Button variant="ghost" className="justify-start text-oxblood" onClick={() => setConfirmReset(true)}>
-            <RotateCcw size={16} aria-hidden /> Reset demo data
+            <RotateCcw size={16} aria-hidden /> Reset
           </Button>
         )}
-        <p className="pt-2 text-xs text-muted">Everything is stored only in this browser.</p>
       </div>
     </Modal>
   );

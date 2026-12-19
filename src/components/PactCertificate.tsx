@@ -24,33 +24,18 @@ export function Certificate({ pact, rules, children }: { pact: CertPact; rules: 
   const sum = rulesSummary(rules);
   return (
     <div className="border border-brass bg-white p-1.5" data-testid="pact-certificate">
-      <div className="border border-brass px-5 py-8 text-center sm:px-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-brass">The Kept Pact</p>
-        <p className="display mt-2 text-7xl font-semibold leading-none">2027</p>
-        <div className="mx-auto my-4 h-px w-16 bg-brass" />
-        <p className="display text-2xl italic text-stone">This year I will keep what I save.</p>
-        <p className="display num mt-5 text-5xl font-semibold text-sage">{formatMoney(projectedAnnual(pact.monthlySpend))}</p>
-        <p className="mt-1 text-xs uppercase tracking-widest text-muted">projected 2027 savings</p>
-        <dl className="mx-auto mt-6 grid max-w-sm gap-3 text-left text-sm">
-          <Row k="Archetype" v={pact.archetype || "The Mindful Spender"} />
-          <Row k="Red · No-Buy" v={sum.red.join(", ") || "None"} />
-          <Row k="Goal" v={`${pact.goalName} · ${formatMoney(pact.goalTarget)}`} sub={pact.goalKind} />
-        </dl>
+      <div className="border border-brass px-6 py-9 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-brass">Kept Pact</p>
+        <p className="display mt-1 text-7xl font-semibold leading-none">2027</p>
+        <p className="display num mt-6 text-5xl font-semibold text-sage">{formatMoney(projectedAnnual(pact.monthlySpend))}</p>
+        <p className="display mt-5 text-xl font-semibold leading-tight">{pact.archetype || "The Mindful Spender"}</p>
+        <p className="num mt-1 text-sm text-stone">{pact.goalName} · {formatMoney(pact.goalTarget)}</p>
+        {sum.red.length > 0 && <p className="mt-1 text-sm text-muted">No-buy: {sum.red.join(", ")}</p>}
         {children}
-        <div className="mx-auto mt-6 flex size-12 items-center justify-center rounded-full bg-brass" aria-hidden>
-          <span className="display flex size-9 items-center justify-center rounded-full border border-white/70 text-xl font-semibold text-white">K</span>
+        <div className="mx-auto mt-6 flex size-11 items-center justify-center rounded-full bg-brass" aria-hidden>
+          <span className="display flex size-8 items-center justify-center rounded-full border border-white/70 text-lg font-semibold text-white">K</span>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Row({ k, v, sub }: { k: string; v: string; sub?: string }) {
-  return (
-    <div className="border-b border-line pb-2">
-      <dt className="text-[11px] font-semibold uppercase tracking-widest text-muted">{k}</dt>
-      <dd className="display text-xl font-semibold leading-tight">{v}</dd>
-      {sub && <p className="text-xs text-muted">{sub}</p>}
     </div>
   );
 }
@@ -64,8 +49,8 @@ export function SignedLine({ pact }: { pact: Pact }) {
       ) : (
         <p className="display text-4xl italic">{pact.name}</p>
       )}
-      <p className="text-[11px] uppercase tracking-widest text-muted">
-        Signed {new Date(pact.signedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+      <p className="num text-[11px] text-muted">
+        {new Date(pact.signedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
       </p>
     </div>
   );
@@ -90,7 +75,7 @@ export function StoryPreview({ pact, rules }: { pact: Pact; rules: CategoryRules
 
 export function ViewToggle({ value, onChange }: { value: "flow" | "story"; onChange: (v: "flow" | "story") => void }) {
   return (
-    <div role="tablist" aria-label="Pact preview" className="mx-auto grid max-w-xs grid-cols-2 gap-1 rounded-full bg-linen p-1">
+    <div role="tablist" aria-label="Pact preview" className="flex justify-center gap-5">
       {(["flow", "story"] as const).map((m) => (
         <button
           key={m}
@@ -98,9 +83,9 @@ export function ViewToggle({ value, onChange }: { value: "flow" | "story"; onCha
           role="tab"
           aria-selected={value === m}
           onClick={() => onChange(m)}
-          className={cx("min-h-10 rounded-full text-sm font-semibold", value === m ? "border border-line bg-white" : "text-stone")}
+          className={cx("min-h-10 text-sm font-semibold", value === m ? "text-ink" : "text-muted")}
         >
-          {m === "flow" ? "In-flow" : "9:16 Story"}
+          {m === "flow" ? "Pact" : "9:16"}
         </button>
       ))}
     </div>
@@ -113,7 +98,7 @@ export function DownloadPactButton({ pact, rules }: { pact: Pact; rules: Categor
   return (
     <>
       <Button
-        variant="ghost"
+        variant="quiet"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -127,9 +112,9 @@ export function DownloadPactButton({ pact, rules }: { pact: Pact; rules: Categor
           }
         }}
       >
-        <Download size={16} aria-hidden /> {busy ? "Rendering…" : "Download 9:16 Pact PNG"}
+        <Download size={16} aria-hidden /> {busy ? "Rendering…" : "Download PNG"}
       </Button>
-      {err && <p role="alert" className="text-sm text-oxblood">Couldn&apos;t render the PNG. Please try again.</p>}
+      {err && <p role="alert" className="text-sm text-oxblood">Couldn&apos;t render. Try again.</p>}
     </>
   );
 }

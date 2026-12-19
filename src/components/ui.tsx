@@ -8,12 +8,12 @@ export function cx(...a: (string | false | null | undefined)[]) {
 }
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-11 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 min-h-11 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
 const variants = {
   primary: "bg-oxblood text-white hover:bg-oxblood-dark",
   sage: "bg-sage text-white hover:bg-[#33503f]",
-  ghost: "border border-line-strong bg-paper text-ink hover:bg-linen",
-  quiet: "text-stone hover:text-ink underline underline-offset-4",
+  ghost: "border border-line bg-paper text-ink hover:bg-linen",
+  quiet: "text-muted hover:text-ink",
 } as const;
 
 export function Button({
@@ -25,13 +25,13 @@ export function Button({
 }
 
 export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div {...p} className={cx("rounded-2xl border border-line bg-paper p-5", className)} />;
+  return <div {...p} className={cx("rounded-2xl p-1", className)} />;
 }
 
 export function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <label htmlFor={htmlFor} className="text-[11px] font-semibold uppercase tracking-wider text-muted">
         {label}
       </label>
       {children}
@@ -62,7 +62,7 @@ export function ProgressBar({
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-2 w-full overflow-hidden rounded-full bg-linen"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-linen"
     >
       <div
         className={cx("h-full rounded-full transition-all", tone === "sage" ? "bg-sage" : "bg-oxblood")}
@@ -94,7 +94,7 @@ export function Chip({
       onClick={onClick}
       className={cx(
         "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors",
-        selected ? "border-oxblood bg-oxblood-tint text-oxblood" : "border-line bg-linen text-ink hover:border-line-strong",
+        selected ? "border-oxblood bg-oxblood-tint text-oxblood" : "border-transparent bg-linen text-ink hover:border-line-strong",
         className,
       )}
     >
@@ -145,10 +145,10 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="rise relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line-strong bg-white p-5 sm:max-w-lg sm:rounded-3xl"
+        className="rise relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-lg sm:rounded-3xl"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="display text-2xl font-semibold">{title}</h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="display text-3xl font-semibold">{title}</h2>
           <button type="button" onClick={onClose} className="min-h-11 px-3 text-sm font-semibold text-stone hover:text-ink">
             Close
           </button>

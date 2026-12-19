@@ -152,3 +152,10 @@ test("state v2: key, defaults and corrupt/old data handling", () => {
   assert.deepEqual(n.used, []);
   assert.equal(n.pact, null);
 });
+
+test("archetype has a punchy one-liner (<= 10 words) for every trigger", () => {
+  for (const t of TRIGGERS) {
+    const a = deriveArchetype([t], ["Clothes"]);
+    assert.ok(a.line.split(/\s+/).length <= 10 && a.line.length > 5);
+  }
+});

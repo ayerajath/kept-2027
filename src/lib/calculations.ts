@@ -309,6 +309,7 @@ export function topTrigger(vault: VaultItem[], quizTriggers: readonly Trigger[] 
 export interface Archetype {
   id: "late-night" | "trend-feed" | "sale-fomo" | "stress-relief" | "aesthetic";
   name: string;
+  line: string;
   diagnosis: string;
   tip: string;
 }
@@ -328,6 +329,7 @@ export function deriveArchetype(triggers: readonly Trigger[], categories: readon
       return {
         id: "late-night",
         name: "The Late-Night Scroll Buyer",
+        line: "Midnight scrolling is costing you.",
         diagnosis: `Your ${focus} buys happen after dark, when willpower is lowest and the cart is one tap away.`,
         tip: `Make ${first} Red after 9 p.m.: save to the Vault, never check out.`,
       };
@@ -335,6 +337,7 @@ export function deriveArchetype(triggers: readonly Trigger[], categories: readon
       return {
         id: "trend-feed",
         name: "The Trend-Feed Impulse Buyer",
+        line: "Your feed sells; you buy.",
         diagnosis: `Your feed sells you ${focus} before you knew you wanted it.`,
         tip: `Paste every ad link into Talk Me Out of It first. If it is still on your mind in 7 days, revisit ${first}.`,
       };
@@ -342,6 +345,7 @@ export function deriveArchetype(triggers: readonly Trigger[], categories: readon
       return {
         id: "sale-fomo",
         name: "The Sale FOMO Collector",
+        line: "Every deal feels like a deadline.",
         diagnosis: `Countdown timers and “last chance” banners turn ${focus} into a deal you feel you must take.`,
         tip: `A sale price is still spending. Keep ${first} Red and check what you already own first.`,
       };
@@ -349,6 +353,7 @@ export function deriveArchetype(triggers: readonly Trigger[], categories: readon
       return {
         id: "stress-relief",
         name: "The Stress-Relief Cart Filler",
+        line: "Hard days end in checkout.",
         diagnosis: `A rough day sends you shopping for ${focus} as a quick reset, and the relief fades long before the package arrives.`,
         tip: `Pick a Green swap for hard days (a walk, a bath, a call) and put ${first} in the Vault instead.`,
       };
@@ -356,6 +361,7 @@ export function deriveArchetype(triggers: readonly Trigger[], categories: readon
       return {
         id: "aesthetic",
         name: "The Aesthetic Replacer",
+        line: "You replace things that still work.",
         diagnosis: `You buy ${focus} to refresh your space and style when things feel flat, often replacing things that still work.`,
         tip: `Use what you own first: log a wear each day and only replace ${first} once something is truly finished.`,
       };

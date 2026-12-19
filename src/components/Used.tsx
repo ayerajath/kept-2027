@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Flame, Sparkles, Shirt, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { CATEGORIES, type Category } from "@/lib/types";
 import { formatCostPerWear, usedMetrics } from "@/lib/calculations";
 import { useStore } from "./StoreProvider";
-import { Button, Card, Eyebrow, Field, cx, inputCls } from "./ui";
+import { Button, cx, inputCls } from "./ui";
 
 const STARTERS: { name: string; category: Category; price?: number }[] = [
   { name: "Everyday coat", category: "Clothes", price: 180 },
@@ -24,75 +24,66 @@ export function UsedTab() {
   const m = usedMetrics(state.used);
 
   const submit = (emptied: boolean) => {
-    if (!name.trim()) return setError("Add what you used.");
+    if (!name.trim()) return setError("Add a name.");
     const p = price.trim() === "" ? undefined : Number(price);
-    if (p !== undefined && (!Number.isFinite(p) || p < 0)) return setError("Price must be a number.");
+    if (p !== undefined && (!Number.isFinite(p) || p < 0)) return setError("Invalid price.");
     addUsed({ name: name.trim(), category, price: p && p > 0 ? p : undefined, emptied });
-    notify(emptied ? `${name.trim()} finished — Project Pan win!` : `Logged: ${name.trim()}`);
+    notify(emptied ? "Pan win!" : `Logged ${name.trim()}`);
     setName("");
     setPrice("");
     setError(null);
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <Eyebrow>Use what you own</Eyebrow>
-        <h1 className="display mt-1 text-4xl font-semibold leading-tight">Two seconds a day.</h1>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3" data-testid="used-metrics">
-        <Metric label="Daily streak" value={m.streak} unit={m.streak === 1 ? "day" : "days"} icon={<Flame size={16} aria-hidden />} />
-        <Metric label="Project Pan wins" value={m.empties} icon={<Sparkles size={16} aria-hidden />} sage />
-        <Metric label="In rotation" value={m.inRotation} icon={<Shirt size={16} aria-hidden />} />
+    <div className="space-y-10">
+      <div className="grid grid-cols-3 gap-4" data-testid="used-metrics">
+        <Metric label="Streak" value={m.streak} unit="d" />
+        <Metric label="Pan wins" value={m.empties} sage />
+        <Metric label="In rotation" value={m.inRotation} />
       </div>
 
       {state.used.length === 0 ? (
-        <Card className="text-center">
-          <p className="display text-2xl font-semibold">Start with what you reached for today.</p>
-          <p className="mt-1 text-stone">No closet setup. Tap one to log your first wear.</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <div className="space-y-4 text-center">
+          <p className="display text-2xl font-semibold text-stone">Tap what you used today.</p>
+          <div className="flex flex-wrap justify-center gap-2">
             {STARTERS.map((s) => (
               <button
                 key={s.name}
                 type="button"
-                onClick={() => { addUsed(s); notify(`Logged: ${s.name}`); }}
-                className="min-h-11 rounded-full border border-line bg-linen px-4 text-sm font-semibold hover:border-oxblood"
+                onClick={() => { addUsed(s); notify(`Logged ${s.name}`); }}
+                className="min-h-11 rounded-full bg-linen px-4 text-sm font-semibold hover:bg-oxblood-tint"
               >
                 {s.name}
               </button>
             ))}
           </div>
-        </Card>
+        </div>
       ) : (
-        <ul className="space-y-3" aria-label="Items you use">
+        <ul className="divide-y divide-line" aria-label="Items you use">
           {state.used.map((u) => {
             const cpw = formatCostPerWear(u.price, u.wearDates.length);
             return (
-              <li key={u.id}>
-                <Card className="space-y-3" data-testid="used-card">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{u.name}</p>
-                      <p className="text-xs text-muted">{u.category}</p>
-                    </div>
-                    {u.emptiedAt && <span className="shrink-0 rounded-full bg-sage-tint px-3 py-1 text-xs font-semibold text-sage">Project Pan win</span>}
-                  </div>
+              <li key={u.id} className="space-y-3 py-5" data-testid="used-card">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="min-w-0 truncate font-semibold">{u.name}</p>
+                  {u.emptiedAt && <span className="shrink-0 rounded-full bg-sage-tint px-2.5 py-1 text-xs font-semibold text-sage">Project Pan win</span>}
+                </div>
+                <div className="flex items-center gap-2">
                   <p className="num text-sm text-stone" data-testid="used-stats">
                     <strong className="text-ink">{u.wearDates.length}</strong> {u.wearDates.length === 1 ? "wear" : "wears"}
                     {cpw && <> · <strong className="text-ink">{cpw}</strong></>}
                   </p>
-                  <div className="flex gap-2">
-                    <Button variant="ghost" className="flex-1" onClick={() => { logWear(u.id); notify(`+1 wear: ${u.name}`); }}>
+                  <div className="ml-auto flex gap-2">
+                    <Button variant="ghost" className="px-4" onClick={() => { logWear(u.id); notify(`+1 ${u.name}`); }}>
                       +1 Wore today
                     </Button>
                     {!u.emptiedAt && (
-                      <Button variant="sage" className="flex-1" onClick={() => { markEmptied(u.id); notify(`${u.name} finished — Project Pan win!`); }}>
-                        Finished (Project Pan)
+                      <Button variant="quiet" className="px-2" onClick={() => { markEmptied(u.id); notify("Pan win!"); }}>
+                        Finished
                       </Button>
                     )}
                   </div>
-                </Card>
+                </div>
               </li>
             );
           })}
@@ -101,45 +92,38 @@ export function UsedTab() {
 
       <section>
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center justify-between text-left">
-          <span className="text-sm font-semibold text-stone">Add something else</span>
-          <ChevronDown size={18} className={cx("text-stone transition-transform", open && "rotate-180")} aria-hidden />
+          <span className="text-sm font-semibold text-muted">Add item</span>
+          <ChevronDown size={18} className={cx("text-muted transition-transform", open && "rotate-180")} aria-hidden />
         </button>
         {open && (
-          <Card className="mt-2 space-y-3">
-            <Field label="Item name" htmlFor="u-name">
-              <input id="u-name" className={inputCls} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
-            </Field>
+          <div className="mt-2 space-y-3">
+            <input aria-label="Item name" placeholder="Item" className={inputCls} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Category" htmlFor="u-cat">
-                <select id="u-cat" className={inputCls} value={category} onChange={(e) => setCategory(e.target.value as Category)}>
-                  {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-                </select>
-              </Field>
-              <Field label="Price ($, optional)" htmlFor="u-price">
-                <input id="u-price" className={cx(inputCls, "num")} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} />
-              </Field>
+              <select aria-label="Category" className={inputCls} value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <input aria-label="Price ($, optional)" placeholder="$ (optional)" className={cx(inputCls, "num")} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} />
             </div>
             {error && <p role="alert" className="text-sm font-semibold text-oxblood">{error}</p>}
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button className="flex-1" onClick={() => submit(false)}>Log as worn</Button>
-              <Button variant="sage" className="flex-1" onClick={() => submit(true)}>Log as finished</Button>
+              <Button className="flex-1" onClick={() => submit(false)}>Worn</Button>
+              <Button variant="sage" className="flex-1" onClick={() => submit(true)}>Finished</Button>
             </div>
-          </Card>
+          </div>
         )}
       </section>
     </div>
   );
 }
 
-function Metric({ label, value, unit, icon, sage }: { label: string; value: number; unit?: string; icon: React.ReactNode; sage?: boolean }) {
+function Metric({ label, value, unit, sage }: { label: string; value: number; unit?: string; sage?: boolean }) {
   return (
-    <div className={cx("rounded-2xl p-3", sage ? "bg-sage-tint" : "bg-linen")}>
-      <p className={cx("flex items-center gap-1", sage ? "text-sage" : "text-stone")}>{icon}</p>
-      <p className="display num mt-1 text-4xl font-semibold leading-none">
+    <div>
+      <p className={cx("display num text-5xl font-semibold leading-none", sage && "text-sage")}>
         {value}
-        {unit && <span className="ml-1 text-sm text-stone">{unit}</span>}
+        {unit && <span className="ml-0.5 text-lg text-stone">{unit}</span>}
       </p>
-      <p className="mt-1 text-[11px] font-semibold leading-tight text-stone">{label}</p>
+      <p className="mt-1 text-xs font-semibold text-muted">{label}</p>
     </div>
   );
 }
