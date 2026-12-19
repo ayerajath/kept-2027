@@ -19,9 +19,9 @@ const ui = DM_Sans({
 
 export const metadata: Metadata = {
   title: "Kept — No-Buy 2027",
-  description: "Pause impulse buys, use what you own, and keep what you save in 2027.",
+  description: "Talk yourself out of impulse buys, use what you own, and keep what you save in 2027.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FAF7F2" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFFFFF" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

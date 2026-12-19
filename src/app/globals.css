@@ -1,23 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --color-linen: #faf7f2;
+  --color-linen: #f8f7f5; /* ultra-subtle wells, tracks, unselected chips */
   --color-paper: #ffffff;
-  --color-line: #e8e1d5;
-  --color-ink: #1f1b18;
-  --color-stone: #6b625a;
-  --color-terracotta: #b85d3b;
-  --color-terracotta-dark: #9e4d2f;
-  --color-sage: #4e6e58;
-  --color-sage-tint: #eef3ef;
-  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-serif), Georgia, serif;
-  --shadow-paper: 0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 18px -8px rgba(60, 40, 20, 0.12);
+  --color-line: #e7e4df;
+  --color-line-strong: #d2ccc3;
+  --color-ink: #1c1917;
+  --color-stone: #5c554e;
+  --color-muted: #736a61;
+  --color-oxblood: #7a2e2e;
+  --color-oxblood-dark: #632323;
+  --color-oxblood-tint: #f5ecec;
+  --color-terracotta: #7a2e2e;
+  --color-terracotta-dark: #632323;
+  --color-sage: #3f5e4d;
+  --color-sage-tint: #eef3f0;
+  --color-brass: #9a7b4f;
+  --color-brass-tint: #f6f0e4;
+  --font-sans: var(--font-ui), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), "Cormorant Garamond", Georgia, serif;
 }
 
 html,
 body {
-  background: var(--color-linen);
+  color-scheme: light;
+  background: #ffffff;
   color: var(--color-ink);
   overflow-x: hidden;
 }
@@ -29,7 +36,12 @@ body {
 .num {
   font-variant-numeric: tabular-nums;
 }
+.display.num,
+.display .num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
 .display {
+  font-variant-numeric: lining-nums;
   font-family: var(--font-display);
 }
 
@@ -38,12 +50,12 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--color-terracotta);
+  outline: 2px solid var(--color-oxblood);
   outline-offset: 2px;
 }
 
 input[type="range"] {
-  accent-color: var(--color-terracotta);
+  accent-color: var(--color-oxblood);
   width: 100%;
   height: 28px;
 }
@@ -53,7 +65,7 @@ input[type="range"] {
   100% { background-position: 200px 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #efe9de 0%, #f7f2e9 50%, #efe9de 100%);
+  background: linear-gradient(90deg, #f1efec 0%, #f8f7f5 50%, #f1efec 100%);
   background-size: 400px 100%;
   animation: shimmer 1.2s infinite linear;
   border-radius: 6px;

@@ -3,12 +3,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { loadState, saveState, clearState, uid, parseState } from "@/lib/storage";
 import { goalSaved } from "@/lib/calculations";
+import { classifyCategory } from "@/lib/calculations";
 import {
+  MAX_YELLOW,
   emptyState,
   type AppState,
   type Category,
+  type CategoryRules,
+  type Light,
   type Pact,
-  type RuleStyle,
+  type Trigger,
   type VaultItem,
 } from "@/lib/types";
 
@@ -18,6 +22,10 @@ export interface NewVault {
   category: Category;
   url?: string;
   image?: string;
+  trigger?: Trigger;
+  usesTenPlus?: boolean;
+  /** "skipped" banks it straight away; default is an active 7-day cooldown. */
+  status?: "active" | "skipped";
 }
 export interface NewUsed {
   name: string;
@@ -32,7 +40,7 @@ interface Store {
   saved: number;
   toast: string | null;
   notify: (msg: string) => void;
-  signPact: (p: Pact) => void;
+  signPact: (p: Pact, rules: CategoryRules, monthlyYellowLimit: number) => void;
   setPlan: (p: "trial-preview" | "free-preview") => void;
   addVault: (v: NewVault) => VaultItem;
   resolveVault: (id: string, status: "skipped" | "bought") => void;
@@ -41,7 +49,8 @@ interface Store {
   markEmptied: (id: string) => void;
   addExtra: (amount: number) => void;
   completeMoneyDate: (args: { resisted: number; extra: number; weekStart: string }) => void;
-  setRule: (rule: RuleStyle, weeklyAllowance: number) => void;
+  setRule: (category: Category, light: Light) => void;
+  setYellowLimit: (n: number) => void;
   importJson: (json: string) => boolean;
   reset: () => void;
 }
@@ -82,10 +91,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       saved: goalSaved(state),
       toast,
       notify,
-      signPact: (pact) => setState((s) => ({ ...s, pact })),
+      signPact: (pact, rules, monthlyYellowLimit) => setState((s) => ({ ...s, pact, rules, monthlyYellowLimit })),
       setPlan: (plan) => setState((s) => ({ ...s, plan })),
       addVault: (v) => {
-        const item: VaultItem = { ...v, id: uid(), createdAt: now(), status: "active" };
+        const t = now();
+        const { status = "active", ...rest } = v;
+        const item: VaultItem = {
+          ...rest,
+          id: uid(),
+          createdAt: t,
+          status,
+          resolvedAt: status === "skipped" ? t : undefined,
+          light: classifyCategory(v.category, state.rules),
+        };
         setState((s) => ({ ...s, vault: [item, ...s.vault] }));
         return item;
       },
@@ -157,8 +175,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             ],
           };
         }),
-      setRule: (rule, weeklyAllowance) =>
-        setState((s) => (s.pact ? { ...s, pact: { ...s.pact, rule }, weeklyAllowance } : s)),
+      setRule: (category, light) => setState((s) => ({ ...s, rules: { ...s.rules, [category]: light } })),
+      setYellowLimit: (n) =>
+        setState((s) => ({ ...s, monthlyYellowLimit: Math.max(0, Math.min(MAX_YELLOW, Math.round(n))) })),
       importJson: (json) => {
         const parsed = parseState(json);
         if (!parsed) return false;

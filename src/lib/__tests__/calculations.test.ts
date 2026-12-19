@@ -11,8 +11,6 @@ import {
   weekStart,
   dailyStreak,
   projectedAnnual,
-  matchSentence,
-  matchingUsed,
 } from "../calculations";
 import { extractMetadata, validatePreviewUrl, isPrivateIp } from "../preview";
 import type { UsedItem, VaultItem } from "../types";
@@ -51,7 +49,7 @@ test("cooldown: active, expired, formatting", () => {
 });
 
 const v = (id: string, price: number, status: VaultItem["status"], resolvedAt?: string, sweptAt?: string): VaultItem => ({
-  id, title: id, price, category: "Clothes", createdAt: "2027-01-01T00:00:00Z", status, resolvedAt, sweptAt,
+  id, title: id, price, category: "Clothes", light: "red", createdAt: "2027-01-01T00:00:00Z", status, resolvedAt, sweptAt,
 });
 
 test("money date: weekly resisted spend, goal progress and sweep math", () => {
@@ -92,17 +90,6 @@ test("streak counts consecutive days ending today or yesterday", () => {
   assert.equal(dailyStreak([mk([d(1), d(2)])], now), 2);
   assert.equal(dailyStreak([mk([d(3)])], now), 0);
   assert.equal(dailyStreak([], now), 0);
-});
-
-test("category match sentence", () => {
-  const items: UsedItem[] = [
-    { id: "1", name: "Daily SPF", category: "Beauty & Skincare", createdAt: "", wearDates: [] },
-    { id: "2", name: "Lip balm", category: "Beauty & Skincare", createdAt: "", wearDates: [] },
-    { id: "3", name: "Coat", category: "Clothes", createdAt: "", wearDates: [] },
-  ];
-  const m = matchingUsed(items, "Beauty & Skincare");
-  assert.equal(matchSentence("Beauty & Skincare", m), "You already have 2 Beauty & Skincare items in rotation: Daily SPF, Lip balm");
-  assert.equal(matchSentence("Home & Lifestyle", []), null);
 });
 
 test("preview: metadata extraction", () => {

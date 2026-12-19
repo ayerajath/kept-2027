@@ -40,11 +40,11 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     return (
       <Modal title="My 2027 Pact" onClose={onClose}>
         <div className="space-y-4">
-          <Certificate pact={state.pact}>
+          <Certificate pact={state.pact} rules={state.rules}>
             <SignedLine pact={state.pact} />
           </Certificate>
           <div className="flex flex-col gap-3">
-            <DownloadPactButton pact={state.pact} />
+            <DownloadPactButton pact={state.pact} rules={state.rules} />
             <Button variant="quiet" onClick={() => setView("menu")}>Back to settings</Button>
           </div>
         </div>
@@ -72,9 +72,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         <Button variant="ghost" className="justify-start" onClick={() => setView("pact")}>
           <ScrollText size={16} aria-hidden /> View my 2027 Pact
         </Button>
-        {error && <p role="alert" className="text-sm text-terracotta">{error}</p>}
+        {error && <p role="alert" className="text-sm text-oxblood">{error}</p>}
         {confirmReset ? (
-          <div className="rounded-2xl border border-terracotta/40 bg-[#FBF1EC] p-4">
+          <div className="rounded-2xl border border-oxblood/40 bg-oxblood-tint p-4">
             <p className="text-sm">This clears your pact, vault, and logs on this device.</p>
             <div className="mt-3 flex gap-2">
               <Button onClick={() => { reset(); onClose(); }}>Yes, reset</Button>
@@ -82,11 +82,11 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         ) : (
-          <Button variant="ghost" className="justify-start text-terracotta" onClick={() => setConfirmReset(true)}>
+          <Button variant="ghost" className="justify-start text-oxblood" onClick={() => setConfirmReset(true)}>
             <RotateCcw size={16} aria-hidden /> Reset demo data
           </Button>
         )}
-        <p className="pt-2 text-xs text-stone">Everything is stored only in this browser.</p>
+        <p className="pt-2 text-xs text-muted">Everything is stored only in this browser.</p>
       </div>
     </Modal>
   );

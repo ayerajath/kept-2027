@@ -1,28 +1,32 @@
-export const CATEGORIES = ["Clothes", "Beauty & Skincare", "Home & Lifestyle"] as const;
+export const CATEGORIES = ["Clothes", "Beauty & Skincare", "Footwear & Bags", "Home & Lifestyle"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export const IMPULSE_OPTIONS = [...CATEGORIES, "All of the above"] as const;
-export type ImpulseFocus = (typeof IMPULSE_OPTIONS)[number];
+export const TRIGGERS = [
+  "Late-night scrolling",
+  "TikTok / IG ads",
+  "Sale / limited-drop FOMO",
+  "Stress or bad day",
+  "Boredom",
+] as const;
+export type Trigger = (typeof TRIGGERS)[number];
 
-export type RuleStyle = "strict" | "low-buy" | "replacement";
+/** Compact labels for the TMO quick-tag pills. */
+export const TRIGGER_SHORT: Record<Trigger, string> = {
+  "Late-night scrolling": "Late-night scrolling",
+  "TikTok / IG ads": "TikTok / IG ads",
+  "Sale / limited-drop FOMO": "Sale / FOMO",
+  "Stress or bad day": "Stress",
+  Boredom: "Boredom",
+};
 
-export const RULES: { id: RuleStyle; label: string; blurb: string }[] = [
-  {
-    id: "strict",
-    label: "Strict No-Buy",
-    blurb: "Zero non-essential purchases in your chosen categories.",
-  },
-  {
-    id: "low-buy",
-    label: "Low-Buy Allowance",
-    blurb: "A fixed monthly allowance for intentional buys only.",
-  },
-  {
-    id: "replacement",
-    label: "Replacement-Only",
-    blurb: "Buy only when you completely finish what you own.",
-  },
-];
+export type Light = "green" | "yellow" | "red";
+export type CategoryRules = Record<Category, Light>;
+export const LIGHTS: Light[] = ["red", "yellow", "green"];
+export const LIGHT_LABEL: Record<Light, string> = {
+  red: "Red · No-Buy",
+  yellow: "Yellow · Limited",
+  green: "Green · Allowed",
+};
 
 export const GOAL_KINDS = ["Trip", "Debt Payoff", "Emergency Fund", "Big Treat"] as const;
 export type GoalKind = (typeof GOAL_KINDS)[number];
@@ -32,12 +36,14 @@ export interface Pact {
   signatureMode: "typed" | "drawn";
   signatureImage?: string; // PNG data URL when drawn
   signedAt: string; // ISO
-  impulse: ImpulseFocus;
+  categories: Category[]; // primary impulse categories
+  triggers: Trigger[];
   monthlySpend: number;
-  rule: RuleStyle;
+  hourlyRate: number;
   goalKind: GoalKind;
   goalName: string;
   goalTarget: number;
+  archetype: string; // archetype display name at signing time
 }
 
 export type VaultStatus = "active" | "skipped" | "bought";
@@ -47,6 +53,9 @@ export interface VaultItem {
   title: string;
   price: number;
   category: Category;
+  light: Light;
+  trigger?: Trigger;
+  usesTenPlus?: boolean;
   url?: string;
   image?: string;
   createdAt: string;
@@ -82,27 +91,36 @@ export interface MoneyDateRecord {
 }
 
 export interface AppState {
-  version: 1;
+  version: 2;
   pact: Pact | null;
   vault: VaultItem[];
   used: UsedItem[];
   extras: ExtraSweep[];
   moneyDates: MoneyDateRecord[];
-  weeklyAllowance: number;
+  rules: CategoryRules;
+  monthlyYellowLimit: number;
   plan: "trial-preview" | "free-preview" | null;
 }
 
-export const STORAGE_KEY = "kept_2027_state_v1";
+export const STORAGE_KEY = "kept_2027_state_v2";
+export const MAX_YELLOW = 6;
+
+export function defaultRules(selected: readonly Category[] = []): CategoryRules {
+  const out = {} as CategoryRules;
+  for (const c of CATEGORIES) out[c] = selected.includes(c) ? "red" : "yellow";
+  return out;
+}
 
 export function emptyState(): AppState {
   return {
-    version: 1,
+    version: 2,
     pact: null,
     vault: [],
     used: [],
     extras: [],
     moneyDates: [],
-    weeklyAllowance: 0,
+    rules: defaultRules(),
+    monthlyYellowLimit: 2,
     plan: null,
   };
 }

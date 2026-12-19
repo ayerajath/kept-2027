@@ -1,9 +1,8 @@
-import type { Pact } from "./types";
-import { RULES } from "./types";
+import { CATEGORIES, type Category, type Light, type Pact, type CategoryRules } from "./types";
 import { formatMoney, projectedAnnual } from "./calculations";
 
 export const PACT_W = 1080;
-export const PACT_H = 1350;
+export const PACT_H = 1920;
 
 export interface PactFonts {
   display: string; // CSS font-family stack for the serif
@@ -16,25 +15,23 @@ export const DEFAULT_FONTS: PactFonts = {
 };
 
 const C = {
-  linen: "#FAF7F2",
   paper: "#FFFFFF",
-  border: "#E8E1D5",
-  ink: "#1F1B18",
-  stone: "#6B625A",
-  terracotta: "#B85D3B",
-  sage: "#4E6E58",
+  hairline: "#E7E4DF",
+  ink: "#1C1917",
+  stone: "#5C554E",
+  muted: "#736A61",
+  brass: "#9A7B4F",
+  sage: "#3F5E4D",
 };
 
-export function pactLines(pact: Pact) {
-  const rule = RULES.find((r) => r.id === pact.rule);
-  return {
-    annual: formatMoney(projectedAnnual(pact.monthlySpend)),
-    rule: rule?.label ?? "",
-    ruleBlurb: rule?.blurb ?? "",
-    focus: pact.impulse,
-    goal: `${pact.goalName} · ${formatMoney(pact.goalTarget)}`,
-  };
+/** Plain-language summary of the lights, e.g. { red: "Clothes, Beauty & Skincare", ... }. */
+export function rulesSummary(rules: CategoryRules): Record<Light, string[]> {
+  const out: Record<Light, Category[]> = { red: [], yellow: [], green: [] };
+  for (const c of CATEGORIES) out[rules[c]].push(c);
+  return out;
 }
+
+type LS = CanvasRenderingContext2D & { letterSpacing?: string };
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const words = text.split(" ");
@@ -60,15 +57,20 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** Draws the 1080×1350 pact certificate onto a canvas. */
+export interface PactCanvasInput {
+  pact: Pact;
+  rules: CategoryRules;
+}
+
+/** Draws the 1080×1920 (9:16) pact certificate onto a canvas. */
 export async function drawPact(
   canvas: HTMLCanvasElement,
-  pact: Pact,
+  { pact, rules }: PactCanvasInput,
   fonts: PactFonts = DEFAULT_FONTS,
 ): Promise<void> {
   canvas.width = PACT_W;
   canvas.height = PACT_H;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d") as LS | null;
   if (!ctx) throw new Error("Canvas unsupported");
   if (typeof document !== "undefined" && document.fonts) {
     try {
@@ -82,130 +84,138 @@ export async function drawPact(
       /* fall back to default stacks */
     }
   }
-  const L = pactLines(pact);
+  const cx = PACT_W / 2;
+  const spacing = (px: number) => {
+    ctx.letterSpacing = `${px}px`;
+  };
 
-  ctx.fillStyle = C.linen;
+  ctx.fillStyle = C.paper;
   ctx.fillRect(0, 0, PACT_W, PACT_H);
 
-  // Paper sheet with double hairline border
-  ctx.fillStyle = C.paper;
-  ctx.fillRect(60, 60, PACT_W - 120, PACT_H - 120);
-  ctx.strokeStyle = C.border;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(60, 60, PACT_W - 120, PACT_H - 120);
-  ctx.strokeStyle = C.terracotta;
+  // Brass double rule
+  ctx.strokeStyle = C.brass;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(70, 150, PACT_W - 140, PACT_H - 300);
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(84, 84, PACT_W - 168, PACT_H - 168);
+  ctx.strokeRect(94, 174, PACT_W - 188, PACT_H - 348);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  const cx = PACT_W / 2;
 
-  ctx.fillStyle = C.terracotta;
-  ctx.font = `700 22px ${fonts.ui}`;
-  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "6px";
-  ctx.fillText("KEPT  ·  THE PACT", cx, 170);
+  ctx.fillStyle = C.brass;
+  ctx.font = `700 24px ${fonts.ui}`;
+  spacing(8);
+  ctx.fillText("THE KEPT PACT", cx, 290);
+  spacing(0);
 
   ctx.fillStyle = C.ink;
-  ctx.font = `600 150px ${fonts.display}`;
-  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0px";
-  ctx.fillText("2027", cx, 330);
+  ctx.font = `600 230px ${fonts.display}`;
+  ctx.fillText("2027", cx, 510);
 
-  ctx.font = `italic 500 44px ${fonts.display}`;
+  ctx.font = `italic 500 52px ${fonts.display}`;
   ctx.fillStyle = C.stone;
-  ctx.fillText("I promise to keep what I already have", cx, 400);
-  ctx.fillText("and to keep what I'm saving.", cx, 452);
+  ctx.fillText("This year I will keep what I own", cx, 600);
+  ctx.fillText("and keep what I save.", cx, 662);
 
-  // rule
-  ctx.strokeStyle = C.border;
+  ctx.strokeStyle = C.brass;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx - 90, 500);
-  ctx.lineTo(cx + 90, 500);
+  ctx.moveTo(cx - 100, 720);
+  ctx.lineTo(cx + 100, 720);
   ctx.stroke();
 
-  ctx.fillStyle = C.stone;
-  ctx.font = `700 20px ${fonts.ui}`;
-  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "4px";
-  ctx.fillText("PROJECTED SAVINGS IN 2027", cx, 568);
-  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0px";
+  ctx.fillStyle = C.muted;
+  ctx.font = `700 22px ${fonts.ui}`;
+  spacing(5);
+  ctx.fillText("PROJECTED 2027 SAVINGS", cx, 800);
+  spacing(0);
 
   ctx.fillStyle = C.sage;
-  ctx.font = `700 150px ${fonts.display}`;
-  ctx.fillText(L.annual, cx, 705);
+  ctx.font = `700 190px ${fonts.display}`;
+  ctx.fillText(formatMoney(projectedAnnual(pact.monthlySpend)), cx, 960);
 
-  // details
+  const sum = rulesSummary(rules);
   const rows: [string, string][] = [
-    ["MY RULE", L.rule],
-    ["I'M SAYING NO TO", L.focus],
-    ["WHAT IT'S FOR", L.goal],
+    ["MY ARCHETYPE", pact.archetype || "The Mindful Spender"],
+    ["RED · NO-BUY", sum.red.join(", ") || "None"],
+    ["WHAT IT'S FOR", `${pact.goalName} · ${formatMoney(pact.goalTarget)}`],
   ];
-  let y = 800;
+  let y = 1060;
   for (const [k, v] of rows) {
-    ctx.fillStyle = C.stone;
-    ctx.font = `700 18px ${fonts.ui}`;
-    (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "4px";
+    ctx.fillStyle = C.muted;
+    ctx.font = `700 20px ${fonts.ui}`;
+    spacing(5);
     ctx.fillText(k, cx, y);
-    (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0px";
+    spacing(0);
     ctx.fillStyle = C.ink;
-    ctx.font = `600 46px ${fonts.display}`;
-    const lines = wrap(ctx, v, PACT_W - 300);
-    lines.forEach((ln, i) => ctx.fillText(ln, cx, y + 46 + i * 52));
-    y += 46 + lines.length * 52 + 34;
+    ctx.font = `600 52px ${fonts.display}`;
+    const lines = wrap(ctx, v, PACT_W - 320);
+    lines.forEach((ln, i) => ctx.fillText(ln, cx, y + 56 + i * 58));
+    y += 56 + lines.length * 58 + 40;
   }
 
   // signature
-  const sigY = 1170;
+  const sigY = 1590;
   ctx.strokeStyle = C.ink;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(cx - 280, sigY);
-  ctx.lineTo(cx + 280, sigY);
+  ctx.moveTo(cx - 290, sigY);
+  ctx.lineTo(cx + 290, sigY);
   ctx.stroke();
 
   if (pact.signatureMode === "drawn" && pact.signatureImage) {
     const img = await loadImage(pact.signatureImage);
     if (img) {
-      const maxW = 520;
-      const maxH = 120;
-      const s = Math.min(maxW / img.width, maxH / img.height);
+      const s = Math.min(540 / img.width, 130 / img.height);
       ctx.drawImage(img, cx - (img.width * s) / 2, sigY - img.height * s - 4, img.width * s, img.height * s);
     }
   } else {
     ctx.fillStyle = C.ink;
-    let size = 78;
+    let size = 84;
     ctx.font = `italic 600 ${size}px ${fonts.display}`;
-    while (ctx.measureText(pact.name).width > 540 && size > 30) {
+    while (ctx.measureText(pact.name).width > 560 && size > 30) {
       size -= 4;
       ctx.font = `italic 600 ${size}px ${fonts.display}`;
     }
-    ctx.fillText(pact.name, cx, sigY - 14);
+    ctx.fillText(pact.name, cx, sigY - 16);
   }
 
-  ctx.fillStyle = C.stone;
-  ctx.font = `500 20px ${fonts.ui}`;
-  const d = new Date(pact.signedAt).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-  ctx.fillText(`Signed ${d}`, cx, sigY + 40);
+  ctx.fillStyle = C.muted;
+  ctx.font = `500 22px ${fonts.ui}`;
+  const d = new Date(pact.signedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  ctx.fillText(`Signed ${d}`, cx, sigY + 44);
+
+  // brass seal
+  const sx = cx;
+  const sy = 1745;
+  ctx.fillStyle = C.brass;
+  ctx.beginPath();
+  ctx.arc(sx, sy, 46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = C.paper;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(sx, sy, 38, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = C.paper;
+  ctx.font = `700 34px ${fonts.display}`;
+  ctx.fillText("K", sx, sy + 12);
 }
 
-export async function pactToBlob(pact: Pact, fonts?: PactFonts): Promise<Blob> {
+export async function pactToBlob(input: PactCanvasInput, fonts?: PactFonts): Promise<Blob> {
   const canvas = document.createElement("canvas");
-  await drawPact(canvas, pact, fonts);
+  await drawPact(canvas, input, fonts);
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG failed"))), "image/png"),
   );
 }
 
-export async function downloadPactPng(pact: Pact, fonts?: PactFonts): Promise<void> {
-  const blob = await pactToBlob(pact, fonts);
+export async function downloadPactPng(input: PactCanvasInput, fonts?: PactFonts): Promise<void> {
+  const blob = await pactToBlob(input, fonts);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "kept-2027-pact.png";
+  a.download = "kept-2027-pact-9x16.png";
   document.body.appendChild(a);
   a.click();
   a.remove();
